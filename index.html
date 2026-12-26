@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no" />
-<title>بيانو — سلم واحد</title>
+<title>بيانو — سلم واحد + 10 ألحان جاهزة</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{
@@ -11,28 +11,50 @@
     background:radial-gradient(circle at 50% 25%,#1e293b,#050814 72%);
     font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
     color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:16px;padding:16px;user-select:none;touch-action:none;
+    gap:14px;padding:12px;user-select:none;touch-action:none;
   }
-  h1{margin:0;font-size:clamp(24px,5vw,36px);color:#f8fafc;}
-  p{margin:0;color:#cbd5e1;font-size:14px;text-align:center;max-width:540px;}
+  h1{margin:0;font-size:clamp(22px,4.5vw,32px);color:#f8fafc;}
+  p{margin:0;color:#cbd5e1;font-size:13px;text-align:center;max-width:560px;}
   #noteBadge{
     background:rgba(15,23,42,0.82);border:1px solid rgba(56,189,248,0.4);
-    color:#bae6fd;padding:7px 18px;border-radius:999px;font-weight:900;font-size:15px;
+    color:#bae6fd;padding:6px 18px;border-radius:999px;font-weight:900;font-size:14px;
   }
+
+  /* مشغل الأغاني بأسهم */
+  #songBar{
+    width:min(96vw,840px);
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    background:rgba(15,23,42,0.88);
+    border:1px solid rgba(250,204,21,0.35);
+    border-radius:16px;padding:8px 12px;
+    box-shadow:0 10px 28px rgba(0,0,0,0.5);
+  }
+  .songNav{display:flex;align-items:center;gap:8px;flex:1;min-width:210px;}
+  .arrowBtn{
+    cursor:pointer;border:1px solid rgba(255,255,255,0.2);
+    background:#1e293b;color:#fde68a;font-weight:900;font-size:16px;
+    width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  }
+  .arrowBtn:active{transform:scale(0.92);}
+  #songInfo{flex:1;text-align:center;}
+  #songTitle{font-weight:900;font-size:15px;color:#fef08a;}
+  #songIndex{font-size:11px;color:#94a3b8;}
+  .playActions{display:flex;gap:6px;}
+
   #pianoFrame{
     width:min(96vw,840px);
     background:linear-gradient(180deg,#1f2937,#0f172a);
     border:2px solid rgba(255,255,255,0.16);
-    border-radius:20px;padding:14px;
+    border-radius:20px;padding:12px;
     box-shadow:0 24px 60px rgba(0,0,0,0.7);
   }
   #feltStrip{
-    height:12px;border-radius:8px;margin-bottom:8px;
+    height:10px;border-radius:8px;margin-bottom:8px;
     background:linear-gradient(90deg,#991b1b,#dc2626,#991b1b);
     box-shadow:inset 0 2px 6px rgba(0,0,0,0.6);
   }
   #keysWrap{
-    position:relative;height:240px;display:flex;gap:4px;
+    position:relative;height:clamp(180px,36vh,240px);display:flex;gap:4px;
     background:#020617;padding:4px;border-radius:12px;
   }
   .whiteKey{
@@ -55,7 +77,7 @@
     background:linear-gradient(180deg,#334155 0%,#0f172a 78%,#020617 100%);
     border:1px solid #020617;border-radius:0 0 8px 8px;
     display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
-    padding-bottom:8px;color:#e2e8f0;font-weight:800;font-size:11px;
+    padding-bottom:8px;color:#e2e8f0;font-weight:800;font-size:10px;
     cursor:pointer;box-shadow:0 6px 12px rgba(0,0,0,0.65);
     transition:transform .06s,background .06s;
   }
@@ -65,21 +87,37 @@
     background:linear-gradient(180deg,#38bdf8,#0369a1);
     box-shadow:0 0 18px rgba(56,189,248,0.8);
   }
-  #toolbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+  #toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
   .btn{
     cursor:pointer;border:1px solid rgba(255,255,255,0.22);
     background:rgba(15,23,42,0.88);color:#fff;font-weight:800;font-size:13px;
-    padding:10px 16px;border-radius:12px;
+    padding:9px 15px;border-radius:12px;white-space:nowrap;
   }
+  .btn:active{transform:scale(0.95);}
   .btn.gold{background:linear-gradient(180deg,#facc15,#ca8a04);color:#1c1917;border:0;}
+  .btn.stop{background:linear-gradient(180deg,#fb7185,#be123c);color:#fff;border:0;}
   .btn.active{outline:2px solid #38bdf8;background:rgba(2,132,199,0.28);}
 </style>
 </head>
 <body>
 
 <h1>🎹 بيانو — سلم واحد</h1>
-<p>سلم واحد من <b>دو (C4)</b> إلى <b>دو الجواب (C5)</b>. اضغط باللمس أو الماوس أو الكيبورد (A–K للأبيض، W E T Y U للأسود).</p>
 <div id="noteBadge">النغمة: —</div>
+
+<div id="songBar">
+  <div class="songNav">
+    <button class="arrowBtn" onclick="changeSong(1)" title="الأغنية التالية">▶</button>
+    <div id="songInfo">
+      <div id="songTitle">فور إليز (Für Elise)</div>
+      <div id="songIndex">1 / 10</div>
+    </div>
+    <button class="arrowBtn" onclick="changeSong(-1)" title="الأغنية السابقة">◀</button>
+  </div>
+  <div class="playActions">
+    <button class="btn gold" id="playSongBtn" onclick="playCurrentSong()">▶ عزف</button>
+    <button class="btn stop" onclick="stopSong()">■ إيقاف</button>
+  </div>
+</div>
 
 <div id="pianoFrame">
   <div id="feltStrip"></div>
@@ -87,7 +125,7 @@
 </div>
 
 <div id="toolbar">
-  <button class="btn gold" onclick="playScaleDemo()">▶ عزف السلم</button>
+  <button class="btn" onclick="playScaleDemo()">🎵 عزف السلم</button>
   <button class="btn active" id="echoBtn" onclick="toggleEcho()">صدى ناعم: ON</button>
 </div>
 
@@ -103,7 +141,6 @@ const WHITE_NOTES = [
   { id: 'C5',  ar: 'دو׳',  freq: 523.25, key: 'K', code: 'KeyK' }
 ];
 
-// مفاتيح سوداء بين المفاتيح البيضاء (فهرس المفتاح الأبيض السابق)
 const BLACK_NOTES = [
   { id: 'C#4', ar: 'دو♯',  freq: 277.18, after: 0, key: 'W', code: 'KeyW' },
   { id: 'D#4', ar: 'ري♯',  freq: 311.13, after: 1, key: 'E', code: 'KeyE' },
@@ -112,6 +149,87 @@ const BLACK_NOTES = [
   { id: 'A#4', ar: 'لا♯',  freq: 466.16, after: 5, key: 'U', code: 'KeyU' }
 ];
 
+const NOTE_BY_ID = new Map();
+[...WHITE_NOTES, ...BLACK_NOTES].forEach(n => NOTE_BY_ID.set(n.id, n));
+
+// 10 ألحان مشهورة مُكيّفة لتعزف على السلم الواحد (C4 - C5)
+const SONGS = [
+  {
+    name: 'فور إليز (Für Elise)',
+    notes: [
+      ['E4',180],['D#4',180],['E4',180],['D#4',180],['E4',180],['B4',180],['D4',180],['C4',260],
+      ['E4',180],['D#4',180],['E4',180],['D#4',180],['E4',180],['B4',180],['D4',180],['C4',260],
+      ['A4',220],['C4',180],['E4',180],['A4',220],['B4',260],
+      ['E4',180],['G#4',180],['B4',180],['C5',340]
+    ]
+  },
+  {
+    name: 'أنت عمري — أم كلثوم',
+    notes: [
+      ['E4',360],['F4',220],['G4',340],['F4',220],['E4',360],['D4',240],['C4',440],
+      ['D4',240],['E4',240],['F4',280],['G4',380],['A4',320],['G4',260],['F4',260],['E4',480]
+    ]
+  },
+  {
+    name: 'الأطلال — أم كلثوم',
+    notes: [
+      ['A4',340],['G4',240],['F4',260],['E4',420],['D4',240],['E4',260],['F4',380],
+      ['G4',280],['F4',240],['E4',240],['D4',420],['C4',260],['D4',260],['E4',520]
+    ]
+  },
+  {
+    name: 'أيام السادات — ياسر عبد الرحمن',
+    notes: [
+      ['D4',320],['F4',240],['A4',420],['G4',260],['F4',280],['E4',420],
+      ['D4',260],['E4',240],['F4',320],['G4',340],['F4',260],['E4',260],['D4',520]
+    ]
+  },
+  {
+    name: 'زي الهوى — عبد الحليم حافظ',
+    notes: [
+      ['E4',240],['E4',240],['F4',240],['G4',360],['G4',240],['F4',240],['E4',320],['D4',320],
+      ['C4',240],['D4',240],['E4',360],['D4',240],['C4',480]
+    ]
+  },
+  {
+    name: 'بكار (تتر البداية) — محمد منير',
+    notes: [
+      ['G4',220],['A4',220],['G4',220],['F4',220],['E4',280],['D4',280],['C4',360],
+      ['D4',220],['E4',220],['F4',220],['G4',320],['F4',220],['E4',220],['D4',420]
+    ]
+  },
+  {
+    name: 'الضوء الشارد — ياسر عبد الرحمن',
+    notes: [
+      ['E4',320],['A4',380],['G#4',260],['A4',380],['G4',260],['F4',320],['E4',460],
+      ['F4',260],['G4',280],['A4',360],['G4',260],['F4',260],['E4',520]
+    ]
+  },
+  {
+    name: 'ألف ليلة وليلة — أم كلثوم',
+    notes: [
+      ['C4',240],['D4',240],['E4',280],['F4',280],['G4',420],['F4',240],['E4',280],
+      ['D4',260],['E4',260],['F4',260],['E4',260],['D4',320],['C4',520]
+    ]
+  },
+  {
+    name: 'نشيد الفرح (Ode to Joy)',
+    notes: [
+      ['E4',240],['E4',240],['F4',240],['G4',240],['G4',240],['F4',240],['E4',240],['D4',240],
+      ['C4',240],['C4',240],['D4',240],['E4',240],['E4',360],['D4',160],['D4',420]
+    ]
+  },
+  {
+    name: 'عيد ميلاد سعيد (Happy Birthday)',
+    notes: [
+      ['C4',200],['C4',160],['D4',320],['C4',320],['F4',320],['E4',520],
+      ['C4',200],['C4',160],['D4',320],['C4',320],['G4',320],['F4',520],
+      ['C4',200],['C4',160],['C5',320],['A4',320],['F4',320],['E4',320],['D4',480]
+    ]
+  }
+];
+
+let songIdx = 0;
 let audioCtx = null, echoOn = true;
 let demoTimers = [];
 const keyEls = new Map();
@@ -122,13 +240,11 @@ function ensureAudio() {
   return audioCtx;
 }
 
-function triggerNote(note, fromUser = true) {
-  if (fromUser) {
-    demoTimers.forEach(clearTimeout);
-    demoTimers = [];
-  }
+function triggerNote(note, fromUser = true, durMs = 260) {
+  if (fromUser) stopSong();
   const ac = ensureAudio();
   const now = ac.currentTime;
+  const sustain = Math.max(0.28, durMs / 1000 + (echoOn ? 0.65 : 0.18));
 
   const osc1 = ac.createOscillator();
   const osc2 = ac.createOscillator();
@@ -141,25 +257,75 @@ function triggerNote(note, fromUser = true) {
   const g2 = ac.createGain();
   g1.gain.setValueAtTime(0.0001, now);
   g1.gain.linearRampToValueAtTime(0.32, now + 0.015);
-  g1.gain.exponentialRampToValueAtTime(0.0008, now + (echoOn ? 1.15 : 0.55));
+  g1.gain.exponentialRampToValueAtTime(0.0008, now + sustain);
 
   g2.gain.setValueAtTime(0.0001, now);
   g2.gain.linearRampToValueAtTime(0.08, now + 0.01);
-  g2.gain.exponentialRampToValueAtTime(0.0005, now + 0.32);
+  g2.gain.exponentialRampToValueAtTime(0.0005, now + Math.min(0.36, sustain));
 
   osc1.connect(g1); g1.connect(ac.destination);
   osc2.connect(g2); g2.connect(ac.destination);
   osc1.start(now); osc2.start(now);
-  osc1.stop(now + 1.2); osc2.stop(now + 0.36);
+  osc1.stop(now + sustain + 0.04); osc2.stop(now + 0.4);
 
   const el = keyEls.get(note.id);
   if (el) {
     el.classList.add('active');
     clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.remove('active'), 220);
+    el._t = setTimeout(() => el.classList.remove('active'), Math.max(140, Math.min(340, durMs)));
   }
   document.getElementById('noteBadge').textContent = `النغمة: ${note.ar} (${note.id})`;
 }
+
+function updateSongUi() {
+  document.getElementById('songTitle').textContent = SONGS[songIdx].name;
+  document.getElementById('songIndex').textContent = `${songIdx + 1} / ${SONGS.length}`;
+}
+
+window.changeSong = (delta) => {
+  stopSong();
+  songIdx = (songIdx + delta + SONGS.length) % SONGS.length;
+  updateSongUi();
+};
+
+window.stopSong = () => {
+  demoTimers.forEach(clearTimeout);
+  demoTimers = [];
+  document.getElementById('playSongBtn').textContent = '▶ عزف';
+};
+
+window.playCurrentSong = () => {
+  stopSong();
+  ensureAudio();
+  const song = SONGS[songIdx];
+  document.getElementById('playSongBtn').textContent = '♫ يعزف...';
+  let t = 0;
+  for (const [noteId, dur] of song.notes) {
+    const note = NOTE_BY_ID.get(noteId);
+    if (note) {
+      demoTimers.push(setTimeout(() => triggerNote(note, false, dur), t));
+    }
+    t += dur;
+  }
+  demoTimers.push(setTimeout(() => {
+    document.getElementById('playSongBtn').textContent = '▶ عزف';
+  }, t + 120));
+};
+
+window.playScaleDemo = () => {
+  stopSong();
+  ensureAudio();
+  WHITE_NOTES.forEach((n, i) => {
+    demoTimers.push(setTimeout(() => triggerNote(n, false, 240), i * 240));
+  });
+};
+
+window.toggleEcho = () => {
+  echoOn = !echoOn;
+  const b = document.getElementById('echoBtn');
+  b.textContent = `صدى ناعم: ${echoOn ? 'ON' : 'OFF'}`;
+  b.classList.toggle('active', echoOn);
+};
 
 const wrap = document.getElementById('keysWrap');
 WHITE_NOTES.forEach((n) => {
@@ -184,27 +350,13 @@ BLACK_NOTES.forEach((n) => {
 
 const codeMap = new Map();
 [...WHITE_NOTES, ...BLACK_NOTES].forEach(n => codeMap.set(n.code, n));
-
 addEventListener('keydown', (e) => {
   if (e.repeat) return;
   const note = codeMap.get(e.code);
   if (note) triggerNote(note, true);
 });
 
-window.playScaleDemo = () => {
-  demoTimers.forEach(clearTimeout);
-  demoTimers = [];
-  WHITE_NOTES.forEach((n, i) => {
-    demoTimers.push(setTimeout(() => triggerNote(n, false), i * 240));
-  });
-};
-
-window.toggleEcho = () => {
-  echoOn = !echoOn;
-  const b = document.getElementById('echoBtn');
-  b.textContent = `صدى ناعم: ${echoOn ? 'ON' : 'OFF'}`;
-  b.classList.toggle('active', echoOn);
-};
+updateSongUi();
 </script>
 </body>
 </html>
