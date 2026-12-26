@@ -3,196 +3,207 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no" />
-<title>ناي تفاعلي — Web Audio</title>
+<title>بيانو — سلم واحد</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{
     margin:0;width:100%;height:100%;overflow:hidden;
-    background:radial-gradient(circle at 50% 25%,#1e293b,#070b14 70%);
+    background:radial-gradient(circle at 50% 25%,#1e293b,#050814 72%);
     font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
     color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:18px;padding:16px;user-select:none;touch-action:none;
+    gap:16px;padding:16px;user-select:none;touch-action:none;
   }
-  h1{margin:0;font-size:clamp(24px,5vw,36px);color:#fde68a;}
-  p{margin:0;color:#cbd5e1;font-size:14px;text-align:center;max-width:520px;}
-  #fluteWrap{
-    width:min(96vw,860px);height:165px;
-    border-radius:999px;
-    background:linear-gradient(180deg,#d97706,#92400e 52%,#451a03);
-    border:2px solid rgba(254,243,199,0.35);
-    box-shadow:0 22px 50px rgba(0,0,0,0.65),inset 0 10px 20px rgba(255,255,255,0.18);
-    position:relative;display:flex;align-items:center;justify-content:space-evenly;
-    padding:0 36px;
+  h1{margin:0;font-size:clamp(24px,5vw,36px);color:#f8fafc;}
+  p{margin:0;color:#cbd5e1;font-size:14px;text-align:center;max-width:540px;}
+  #noteBadge{
+    background:rgba(15,23,42,0.82);border:1px solid rgba(56,189,248,0.4);
+    color:#bae6fd;padding:7px 18px;border-radius:999px;font-weight:900;font-size:15px;
   }
-  #mouthpiece{
-    position:absolute;right:14px;width:28px;height:66px;border-radius:16px;
-    background:linear-gradient(180deg,#fef3c7,#b45309);
-    opacity:0.85;
+  #pianoFrame{
+    width:min(96vw,840px);
+    background:linear-gradient(180deg,#1f2937,#0f172a);
+    border:2px solid rgba(255,255,255,0.16);
+    border-radius:20px;padding:14px;
+    box-shadow:0 24px 60px rgba(0,0,0,0.7);
   }
-  .hole{
-    width:62px;height:62px;border-radius:50%;
-    background:radial-gradient(circle at 35% 30%,#020617,#0f172a 70%);
-    border:3px solid rgba(254,240,138,0.45);
-    color:#fef08a;font-weight:900;font-size:13px;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    cursor:pointer;box-shadow:inset 0 6px 14px #000,0 4px 12px rgba(0,0,0,0.45);
-    transition:transform .08s, box-shadow .08s, background .08s;
+  #feltStrip{
+    height:12px;border-radius:8px;margin-bottom:8px;
+    background:linear-gradient(90deg,#991b1b,#dc2626,#991b1b);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,0.6);
   }
-  .hole.active{
-    transform:scale(0.92);
-    background:radial-gradient(circle at 35% 30%,#fde047,#ca8a04 75%);
-    color:#1c1917;
-    box-shadow:0 0 26px rgba(250,204,21,0.85);
+  #keysWrap{
+    position:relative;height:240px;display:flex;gap:4px;
+    background:#020617;padding:4px;border-radius:12px;
   }
-  .hole small{font-size:10px;opacity:0.85;}
-  #panel{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+  .whiteKey{
+    flex:1;height:100%;
+    background:linear-gradient(180deg,#ffffff 0%,#f8fafc 82%,#cbd5e1 100%);
+    border:1px solid #94a3b8;border-radius:0 0 10px 10px;
+    display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+    padding-bottom:10px;color:#0f172a;font-weight:900;font-size:13px;
+    cursor:pointer;box-shadow:0 6px 0 #94a3b8,0 10px 18px rgba(0,0,0,0.35);
+    transition:transform .06s,background .06s;
+  }
+  .whiteKey small{font-size:10px;color:#475569;margin-top:2px;}
+  .whiteKey.active{
+    transform:translateY(5px);
+    background:linear-gradient(180deg,#e0f2fe,#7dd3fc);
+    box-shadow:0 1px 0 #0284c7,0 0 20px rgba(56,189,248,0.65);
+  }
+  .blackKey{
+    position:absolute;top:4px;width:9.2%;height:60%;z-index:3;
+    background:linear-gradient(180deg,#334155 0%,#0f172a 78%,#020617 100%);
+    border:1px solid #020617;border-radius:0 0 8px 8px;
+    display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+    padding-bottom:8px;color:#e2e8f0;font-weight:800;font-size:11px;
+    cursor:pointer;box-shadow:0 6px 12px rgba(0,0,0,0.65);
+    transition:transform .06s,background .06s;
+  }
+  .blackKey small{font-size:9px;color:#94a3b8;}
+  .blackKey.active{
+    transform:translateY(4px);
+    background:linear-gradient(180deg,#38bdf8,#0369a1);
+    box-shadow:0 0 18px rgba(56,189,248,0.8);
+  }
+  #toolbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
   .btn{
     cursor:pointer;border:1px solid rgba(255,255,255,0.22);
-    background:rgba(15,23,42,0.85);color:#fff;font-weight:800;font-size:13px;
+    background:rgba(15,23,42,0.88);color:#fff;font-weight:800;font-size:13px;
     padding:10px 16px;border-radius:12px;
   }
-  .btn.active{outline:2px solid #facc15;background:rgba(202,138,4,0.3);}
-  #noteReadout{
-    background:rgba(15,23,42,0.75);border:1px solid rgba(253,230,138,0.35);
-    padding:8px 18px;border-radius:999px;font-weight:900;color:#fde68a;font-size:15px;
-  }
+  .btn.gold{background:linear-gradient(180deg,#facc15,#ca8a04);color:#1c1917;border:0;}
+  .btn.active{outline:2px solid #38bdf8;background:rgba(2,132,199,0.28);}
 </style>
 </head>
 <body>
 
-<h1>🪈 ناي تفاعلي</h1>
-<p>اضغط أو اسحب على الثقوب للعزف، أو استخدم أزرار الكيبورد (1–7 أو A–J). فعّل «ربع تون» للأجواء الشرقية.</p>
-<div id="noteReadout">النغمة: —</div>
+<h1>🎹 بيانو — سلم واحد</h1>
+<p>سلم واحد من <b>دو (C4)</b> إلى <b>دو الجواب (C5)</b>. اضغط باللمس أو الماوس أو الكيبورد (A–K للأبيض، W E T Y U للأسود).</p>
+<div id="noteBadge">النغمة: —</div>
 
-<div id="fluteWrap">
-  <div id="mouthpiece"></div>
-  <div id="holesContainer" style="display:flex;gap:14px;width:100%;justify-content:space-evenly;z-index:2;"></div>
+<div id="pianoFrame">
+  <div id="feltStrip"></div>
+  <div id="keysWrap"></div>
 </div>
 
-<div id="panel">
-  <button class="btn active" id="quarterBtn" onclick="toggleQuarter()">ربع تون شرقي: ON</button>
-  <button class="btn" id="breathBtn" onclick="toggleBreath()">صوت الهواء: ON</button>
+<div id="toolbar">
+  <button class="btn gold" onclick="playScaleDemo()">▶ عزف السلم</button>
+  <button class="btn active" id="echoBtn" onclick="toggleEcho()">صدى ناعم: ON</button>
 </div>
 
 <script>
-const NOTES = [
-  { name: 'دوكاه (D)',   base: 293.66, q: 293.66, key: '1 / A' },
-  { name: 'سيكا (E½)',   base: 329.63, q: 318.00, key: '2 / S' },
-  { name: 'جهاركاه (F)', base: 349.23, q: 349.23, key: '3 / D' },
-  { name: 'نوى (G)',     base: 392.00, q: 392.00, key: '4 / F' },
-  { name: 'حسيني (A)',   base: 440.00, q: 440.00, key: '5 / G' },
-  { name: 'عجم (B½)',    base: 493.88, q: 472.00, key: '6 / H' },
-  { name: 'كردان (C)',   base: 523.25, q: 523.25, key: '7 / J' }
+const WHITE_NOTES = [
+  { id: 'C4',  ar: 'دو',   freq: 261.63, key: 'A', code: 'KeyA' },
+  { id: 'D4',  ar: 'ري',   freq: 293.66, key: 'S', code: 'KeyS' },
+  { id: 'E4',  ar: 'مي',   freq: 329.63, key: 'D', code: 'KeyD' },
+  { id: 'F4',  ar: 'فا',   freq: 349.23, key: 'F', code: 'KeyF' },
+  { id: 'G4',  ar: 'صول',  freq: 392.00, key: 'G', code: 'KeyG' },
+  { id: 'A4',  ar: 'لا',   freq: 440.00, key: 'H', code: 'KeyH' },
+  { id: 'B4',  ar: 'سي',   freq: 493.88, key: 'J', code: 'KeyJ' },
+  { id: 'C5',  ar: 'دو׳',  freq: 523.25, key: 'K', code: 'KeyK' }
 ];
-const KEY_MAP = {
-  Digit1:0, KeyA:0, Digit2:1, KeyS:1, Digit3:2, KeyD:2,
-  Digit4:3, KeyF:3, Digit5:4, KeyG:4, Digit6:5, KeyH:5, Digit7:6, KeyJ:6
-};
 
-let quarterTone = true, breathOn = true;
-let audioCtx = null, osc = null, vibOsc = null, vibGain = null, masterGain = null, airGain = null, noiseBuf = null;
-let activeIndex = -1;
+// مفاتيح سوداء بين المفاتيح البيضاء (فهرس المفتاح الأبيض السابق)
+const BLACK_NOTES = [
+  { id: 'C#4', ar: 'دو♯',  freq: 277.18, after: 0, key: 'W', code: 'KeyW' },
+  { id: 'D#4', ar: 'ري♯',  freq: 311.13, after: 1, key: 'E', code: 'KeyE' },
+  { id: 'F#4', ar: 'فا♯',  freq: 369.99, after: 3, key: 'T', code: 'KeyT' },
+  { id: 'G#4', ar: 'صول♯', freq: 415.30, after: 4, key: 'Y', code: 'KeyY' },
+  { id: 'A#4', ar: 'لا♯',  freq: 466.16, after: 5, key: 'U', code: 'KeyU' }
+];
 
-function initAudio() {
-  if (audioCtx) {
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    return;
+let audioCtx = null, echoOn = true;
+let demoTimers = [];
+const keyEls = new Map();
+
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function triggerNote(note, fromUser = true) {
+  if (fromUser) {
+    demoTimers.forEach(clearTimeout);
+    demoTimers = [];
   }
-  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  masterGain = audioCtx.createGain();
-  masterGain.gain.value = 0.0001;
-  masterGain.connect(audioCtx.destination);
+  const ac = ensureAudio();
+  const now = ac.currentTime;
 
-  osc = audioCtx.createOscillator();
-  osc.type = 'sine';
-  const filter = audioCtx.createBiquadFilter();
-  filter.type = 'lowpass';
-  filter.frequency.value = 1750;
-  osc.connect(filter);
-  filter.connect(masterGain);
+  const osc1 = ac.createOscillator();
+  const osc2 = ac.createOscillator();
+  osc1.type = 'triangle';
+  osc2.type = 'sine';
+  osc1.frequency.setValueAtTime(note.freq, now);
+  osc2.frequency.setValueAtTime(note.freq * 2, now);
 
-  vibOsc = audioCtx.createOscillator();
-  vibGain = audioCtx.createGain();
-  vibOsc.frequency.value = 5.4;
-  vibGain.gain.value = 4.5;
-  vibOsc.connect(vibGain);
-  vibGain.connect(osc.frequency);
+  const g1 = ac.createGain();
+  const g2 = ac.createGain();
+  g1.gain.setValueAtTime(0.0001, now);
+  g1.gain.linearRampToValueAtTime(0.32, now + 0.015);
+  g1.gain.exponentialRampToValueAtTime(0.0008, now + (echoOn ? 1.15 : 0.55));
 
-  const len = audioCtx.sampleRate * 1.5;
-  noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-  const ch = noiseBuf.getChannelData(0);
-  for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
-  const airSrc = audioCtx.createBufferSource();
-  airSrc.buffer = noiseBuf;
-  airSrc.loop = true;
-  const bp = audioCtx.createBiquadFilter();
-  bp.type = 'bandpass';
-  bp.frequency.value = 1400;
-  bp.Q.value = 1.6;
-  airGain = audioCtx.createGain();
-  airGain.gain.value = 0.05;
-  airSrc.connect(bp); bp.connect(airGain); airGain.connect(masterGain);
+  g2.gain.setValueAtTime(0.0001, now);
+  g2.gain.linearRampToValueAtTime(0.08, now + 0.01);
+  g2.gain.exponentialRampToValueAtTime(0.0005, now + 0.32);
 
-  osc.start(); vibOsc.start(); airSrc.start();
-}
+  osc1.connect(g1); g1.connect(ac.destination);
+  osc2.connect(g2); g2.connect(ac.destination);
+  osc1.start(now); osc2.start(now);
+  osc1.stop(now + 1.2); osc2.stop(now + 0.36);
 
-function playNote(idx) {
-  initAudio();
-  activeIndex = idx;
-  const n = NOTES[idx];
-  const freq = quarterTone ? n.q : n.base;
-  const now = audioCtx.currentTime;
-  osc.frequency.setTargetAtTime(freq, now, 0.035);
-  airGain.gain.setTargetAtTime(breathOn ? 0.065 : 0.0, now, 0.04);
-  masterGain.gain.cancelScheduledValues(now);
-  masterGain.gain.setTargetAtTime(0.28, now, 0.045);
-
-  document.querySelectorAll('.hole').forEach((el, i) => el.classList.toggle('active', i === idx));
-  document.getElementById('noteReadout').textContent = `النغمة: ${n.name} (${freq.toFixed(1)} Hz)`;
-}
-
-function stopNote(idx) {
-  if (idx !== undefined && idx !== activeIndex) return;
-  activeIndex = -1;
-  if (audioCtx && masterGain) {
-    masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.06);
+  const el = keyEls.get(note.id);
+  if (el) {
+    el.classList.add('active');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('active'), 220);
   }
-  document.querySelectorAll('.hole').forEach(el => el.classList.remove('active'));
-  document.getElementById('noteReadout').textContent = 'النغمة: —';
+  document.getElementById('noteBadge').textContent = `النغمة: ${note.ar} (${note.id})`;
 }
 
-const container = document.getElementById('holesContainer');
-NOTES.forEach((n, i) => {
-  const el = document.createElement('div');
-  el.className = 'hole';
-  el.innerHTML = `${n.name.split(' ')[0]}<small>${n.key}</small>`;
-  el.onpointerdown = (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); playNote(i); };
-  el.onpointerup = () => stopNote(i);
-  el.onpointercancel = () => stopNote(i);
-  container.appendChild(el);
+const wrap = document.getElementById('keysWrap');
+WHITE_NOTES.forEach((n) => {
+  const el = document.createElement('button');
+  el.className = 'whiteKey';
+  el.innerHTML = `${n.ar}<small>${n.key}</small>`;
+  el.onpointerdown = (e) => { e.preventDefault(); triggerNote(n, true); };
+  wrap.appendChild(el);
+  keyEls.set(n.id, el);
 });
+
+const stepPct = 100 / WHITE_NOTES.length;
+BLACK_NOTES.forEach((n) => {
+  const el = document.createElement('button');
+  el.className = 'blackKey';
+  el.style.left = `calc(${(n.after + 0.68) * stepPct}% - 2.6%)`;
+  el.innerHTML = `${n.ar}<small>${n.key}</small>`;
+  el.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); triggerNote(n, true); };
+  wrap.appendChild(el);
+  keyEls.set(n.id, el);
+});
+
+const codeMap = new Map();
+[...WHITE_NOTES, ...BLACK_NOTES].forEach(n => codeMap.set(n.code, n));
 
 addEventListener('keydown', (e) => {
   if (e.repeat) return;
-  if (e.code in KEY_MAP) playNote(KEY_MAP[e.code]);
-});
-addEventListener('keyup', (e) => {
-  if (e.code in KEY_MAP && KEY_MAP[e.code] === activeIndex) stopNote(activeIndex);
+  const note = codeMap.get(e.code);
+  if (note) triggerNote(note, true);
 });
 
-window.toggleQuarter = () => {
-  quarterTone = !quarterTone;
-  const b = document.getElementById('quarterBtn');
-  b.textContent = `ربع تون شرقي: ${quarterTone ? 'ON' : 'OFF'}`;
-  b.classList.toggle('active', quarterTone);
-  if (activeIndex !== -1) playNote(activeIndex);
+window.playScaleDemo = () => {
+  demoTimers.forEach(clearTimeout);
+  demoTimers = [];
+  WHITE_NOTES.forEach((n, i) => {
+    demoTimers.push(setTimeout(() => triggerNote(n, false), i * 240));
+  });
 };
-window.toggleBreath = () => {
-  breathOn = !breathOn;
-  const b = document.getElementById('breathBtn');
-  b.textContent = `صوت الهواء: ${breathOn ? 'ON' : 'OFF'}`;
-  b.classList.toggle('active', breathOn);
-  if (activeIndex !== -1) playNote(activeIndex);
+
+window.toggleEcho = () => {
+  echoOn = !echoOn;
+  const b = document.getElementById('echoBtn');
+  b.textContent = `صدى ناعم: ${echoOn ? 'ON' : 'OFF'}`;
+  b.classList.toggle('active', echoOn);
 };
 </script>
 </body>
